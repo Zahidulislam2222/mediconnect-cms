@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '../..');
 
 test('container uses supported Node and a locked dependency install', () => {
   const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
-  assert.match(dockerfile, /ARG NODE_IMAGE=node:22/);
+  assert.match(dockerfile, /^ARG NODE_IMAGE=node:22\.(19|[2-9]\d)\.\d+@sha256:[0-9a-f]{64}$/m);
   assert.match(dockerfile, /npm ci --no-audit --no-fund/);
   assert.doesNotMatch(dockerfile, /npm install -g|node:18/);
   assert.match(dockerfile, /USER node/);

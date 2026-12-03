@@ -10,8 +10,9 @@ export default ({ env }: ConfigContext) => {
     };
   }
   const credentials = upload.credentials;
-  // Strapi's installed extractCredentials drops sessionToken. The public SDK
-  // extension API preserves the full identity without mutating process.env.
+  // Older providers (5.33) dropped sessionToken in extractCredentials. The public
+  // SDK extension API keeps the full identity on every version without mutating
+  // process.env, so it stays the single credential path.
   const credentialExtension: RuntimeExtension | undefined = credentials ? {
     configure(configuration) { configuration.setCredentials(credentials); },
   } : undefined;
@@ -29,8 +30,9 @@ export default ({ env }: ConfigContext) => {
           requestHandler: new NodeHttpHandler({ connectionTimeout: upload.connectionTimeoutMs, socketTimeout: upload.timeoutMs }),
         },
       },
-      // The installed provider uses ACL for URL mode. Omit it from actual writes;
-      // bucket ownership/policy controls access and is never changed by the CMS.
+      // params.ACL still selects public versus signed URLs in the provider. Writes
+      // omit ACL (optional since 5.65) because bucket ownership/policy controls
+      // access and is never changed by the CMS.
       actionOptions: { upload: { ACL: undefined }, uploadStream: { ACL: undefined }, delete: {} },
     } },
   };
