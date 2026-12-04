@@ -55,6 +55,12 @@
     "installId": "c2b46cb30873222aef1b264d9c65e092ad709fa2c0aa21a8e09367a70d44af74"
   },
   "overrides": {
+    "@strapi/content-manager": {
+      "dompurify": "3.5.1"
+    },
+    "@strapi/data-transfer": {
+      "ws": "8.23.1"
+    },
     "@strapi/provider-upload-aws-s3": {
       "@aws-sdk/client-s3": "$@aws-sdk/client-s3",
       "@aws-sdk/lib-storage": "3.986.0",
