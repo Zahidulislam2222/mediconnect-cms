@@ -2,11 +2,16 @@ import { loadRuntimeSettings, type ConfigContext } from '../src/config/runtime-s
 import { NodeHttpHandler } from '@aws-sdk/node-http-handler';
 import type { RuntimeExtension } from '@aws-sdk/client-s3';
 export default ({ env }: ConfigContext) => {
-  const { upload, jwtSecret } = loadRuntimeSettings(env);
+  const { upload, uploadLimits, jwtSecret } = loadRuntimeSettings(env);
+  const limits = {
+    sizeLimit: uploadLimits.maxFileBytes,
+    sharp: { limitInputPixels: uploadLimits.maxImagePixels },
+    security: { allowedTypes: uploadLimits.allowedTypes, deniedTypes: uploadLimits.deniedTypes },
+  };
   if (upload.provider === 'local') {
     return {
       'users-permissions': { config: { jwtSecret } },
-      upload: { config: { provider: upload.provider } },
+      upload: { config: { provider: upload.provider, ...limits } },
     };
   }
   const credentials = upload.credentials;
@@ -20,6 +25,7 @@ export default ({ env }: ConfigContext) => {
     'users-permissions': { config: { jwtSecret } },
     upload: { config: {
       provider: upload.provider,
+      ...limits,
       providerOptions: {
         ...(upload.baseUrl ? { baseUrl: upload.baseUrl } : {}),
         s3Options: {

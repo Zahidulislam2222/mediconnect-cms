@@ -7,7 +7,11 @@ export default ({ env }: ConfigContext) => {
       'connect-src': settings.connectSources, 'img-src': settings.mediaSources,
       'media-src': settings.mediaSources, upgradeInsecureRequests: null,
     } } } },
-    'strapi::cors', 'strapi::poweredBy', 'strapi::logger', 'strapi::query',
-    'strapi::body', 'strapi::session', 'strapi::favicon', 'strapi::public',
+    // The website reads public content without cookies and the admin is same-origin,
+    // so no other site may make a request that carries the admin session cookie.
+    { name: 'strapi::cors', config: { credentials: false } },
+    'strapi::poweredBy', 'strapi::logger', 'strapi::query',
+    { name: 'strapi::body', config: { formidable: { maxFileSize: settings.uploadLimits.maxFileBytes } } },
+    'strapi::session', 'strapi::favicon', 'strapi::public',
   ];
 };

@@ -114,5 +114,13 @@ export function loadRuntimeSettings(read: Environment, root: string = process.cw
     restDefaultLimit, restMaxLimit, restWithCount: bool('CMS_REST_WITH_COUNT', defaults.restWithCount),
     mediaSources: [...defaults.mediaSources], connectSources: [...defaults.connectSources],
     upload,
+    uploadLimits: {
+      maxFileBytes: integer('CMS_UPLOAD_MAX_FILE_BYTES', defaults.uploadMaxFileBytes),
+      maxImagePixels: integer('CMS_UPLOAD_MAX_IMAGE_PIXELS', defaults.uploadMaxImagePixels),
+      // Uploads are served from the admin's own origin. The allow list keeps active
+      // content out; the deny list also checks the file extension, which the allow
+      // list alone skips when the bytes look like an image (page.html holding a PNG).
+      allowedTypes: [...defaults.uploadAllowedTypes], deniedTypes: [...defaults.uploadDeniedTypes],
+    },
   };
 }

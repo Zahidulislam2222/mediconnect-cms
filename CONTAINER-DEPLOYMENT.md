@@ -17,8 +17,8 @@ For a separate HTTPS hostname, set `CMS_PUBLIC_URL` to its origin and set
 `--build-arg CMS_PUBLIC_URL=...`; changing it requires a rebuild. Public origin
 metadata is the only added build argument; runtime secrets stay external.
 Direct local operation leaves the URL empty and proxy trust disabled.
-The installed Strapi 5.33.1 supports `server.proxy.koa` but does not read newer
-`proxy.ipHeader` or `proxy.maxIpsCount` settings. Keep the backend reachable only
+Only `server.proxy.koa` is configured here; the newer `proxy.ipHeader` and
+`proxy.maxIpsCount` settings are not used. Keep the backend reachable only
 by the trusted proxy, and configure that proxy to replace forwarded client IP,
 scheme and host headers. Do not expose the trusting CMS port publicly.
 
