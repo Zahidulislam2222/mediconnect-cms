@@ -22,6 +22,8 @@ Uploads accept raster images only, up to `CMS_UPLOAD_MAX_FILE_BYTES` (10 MiB by
 default) for both the body parser and the upload plugin. Files are served from the
 admin's own origin, so HTML, SVG, scripts and documents are refused by type and by
 extension. Change the lists in `runtime-defaults.json` only with that risk in mind.
+`src/extensions/upload/strapi-server.ts` also refuses names whose extension is not an
+accepted image type (`page.html.`), which Strapi's own lists skip.
 
 `src/security/content-access.ts` closes two Strapi defaults. Anonymous and end-user
 requests always read published documents, even with `?status=draft`; editors and API

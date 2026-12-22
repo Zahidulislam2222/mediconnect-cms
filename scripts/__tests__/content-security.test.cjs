@@ -87,3 +87,27 @@ test('public account registration is closed without losing other settings', asyn
   assert.equal(writes.length, 1);
   await assert.rejects(closeRegistration(store(null)));
 });
+
+test('every stored file needs an image extension, whatever its content', async () => {
+  // Strapi's deny list ignores names it cannot map to a type, such as "page.html." or "page.html ".
+  const extend = require(`${build}src/extensions/upload/strapi-server.js`).default;
+  const calls = [];
+  const original = ({ strapi }) => ({
+    async checkFileSize(file) { calls.push(['size', file.ext, Boolean(strapi)]); },
+    async upload(file) { calls.push(['upload', file.ext]); },
+    async replace(file) { await this.upload(file); },
+  });
+  const plugin = { services: { provider: original, file: 'untouched' } };
+  assert.equal(extend(plugin), plugin);
+  assert.equal(plugin.services.file, 'untouched');
+  const strapi = { config: { get: key => key === 'plugin::upload' ? load('plugins').upload.config : undefined } };
+  const provider = plugin.services.provider({ strapi });
+  for (const ext of ['.png', '.PNG', '.jpg', '.jpeg', '.webp', '.gif', '.avif']) await provider.checkFileSize({ ext });
+  assert.equal(calls.length, 7);
+  for (const ext of ['.', '.html ', '.html', '.svg', '.svgz', '.mht', '.foo', '.undefined', '', undefined]) {
+    await assert.rejects(provider.checkFileSize({ ext }), { name: 'ApplicationError' }, String(ext));
+  }
+  assert.equal(calls.length, 7);
+  await provider.replace({ ext: '.png' });
+  assert.deepEqual(calls.at(-1), ['upload', '.png']);
+});
