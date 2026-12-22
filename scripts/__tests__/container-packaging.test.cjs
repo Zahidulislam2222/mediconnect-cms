@@ -33,3 +33,24 @@ test('build placeholders are explicitly fake and never runtime Docker environmen
   const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
   assert.doesNotMatch(dockerfile, /(?:ARG|ENV)\s+(?:APP_KEYS|ADMIN_JWT_SECRET|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY)/);
 });
+
+test('the lockfile installs one copy of one Strapi release', () => {
+  // npm can keep an old release at the top and nest the new one, which loads two
+  // copies of the server types and of the admin's React contexts.
+  const { dependencies, overrides } = require('../../package.json');
+  const release = dependencies['@strapi/strapi'];
+  const { packages } = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  const copies = {};
+  for (const [location, { version }] of Object.entries(packages)) {
+    const name = /node_modules\/(@strapi\/[^/]+)$/.exec(location)?.[1];
+    if (name) (copies[name] ??= []).push(version);
+  }
+  assert.deepEqual(copies['@strapi/strapi'], [release]);
+  for (const [name, versions] of Object.entries(copies)) assert.equal(versions.length, 1, `${name}: ${versions}`);
+  for (const name of ['core', 'admin', 'types', 'database', 'upload', 'plugin-users-permissions', 'plugin-cloud']) {
+    assert.deepEqual(copies[`@strapi/${name}`], [release], name);
+  }
+  // Strapi pins an older axios exactly; the override keeps every copy at the audited one.
+  assert.equal(overrides.axios, '$axios');
+  assert.deepEqual(Object.keys(packages).filter(location => location.endsWith('node_modules/axios')), ['node_modules/axios']);
+});

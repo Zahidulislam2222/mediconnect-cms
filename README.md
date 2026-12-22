@@ -1,7 +1,7 @@
 # MediConnect CMS — Strapi 5 content management
 
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-2563EB)
-![Strapi](https://img.shields.io/badge/Strapi-5.33.1-4945FF)
+![Strapi](https://img.shields.io/badge/Strapi-5.67.0-4945FF)
 ![Status](https://img.shields.io/badge/status-local_build_verified%2C_not_deployed-64748B)
 
 **Live showcase:** <https://mediconnect.zahidul-islam.com> · **Platform docs:** [documentation index](https://github.com/Zahidulislam2222/mediconnect-infrastructure-production/blob/main/docs/README.md)
