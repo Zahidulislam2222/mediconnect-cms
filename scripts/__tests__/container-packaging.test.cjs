@@ -54,3 +54,14 @@ test('the lockfile installs one copy of one Strapi release', () => {
   assert.equal(overrides.axios, '$axios');
   assert.deepEqual(Object.keys(packages).filter(location => location.endsWith('node_modules/axios')), ['node_modules/axios']);
 });
+
+test('the test workflow uses the image Node release and actions pinned to a commit', () => {
+  const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/tests.yml'), 'utf8');
+  const [, release] = /^ARG NODE_IMAGE=node:([\d.]+)@/m.exec(dockerfile);
+  assert.deepEqual([...workflow.matchAll(/node-version:\s*(\S+)/g)].map(match => match[1]), [release]);
+  // A tag such as v4 can be moved to other code; a commit hash cannot.
+  const actions = [...workflow.matchAll(/uses:\s*(\S+)/g)].map(match => match[1]);
+  assert.ok(actions.length > 0);
+  for (const action of actions) assert.match(action, /@[0-9a-f]{40}$/);
+});
