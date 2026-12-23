@@ -11,6 +11,7 @@ export default ({ env }: ConfigContext) => {
     // so no other site may make a request that carries the admin session cookie.
     { name: 'strapi::cors', config: { credentials: false } },
     'strapi::poweredBy', 'strapi::logger', 'strapi::query',
+    // The parser counts all files of one request together, not each file.
     { name: 'strapi::body', config: { formidable: { maxFileSize: settings.uploadLimits.maxFileBytes } } },
     'strapi::session', 'strapi::favicon', 'strapi::public',
   ];

@@ -108,6 +108,60 @@ test('every stored file needs an image extension, whatever its content', async (
     await assert.rejects(provider.checkFileSize({ ext }), { name: 'ApplicationError' }, String(ext));
   }
   assert.equal(calls.length, 7);
-  await provider.replace({ ext: '.png' });
+  await provider.replace({ ext: '.png' }, { ext: '.png' });
   assert.deepEqual(calls.at(-1), ['upload', '.png']);
+  assert.equal(calls.length, 8);
+});
+
+test('replacing keeps the old file name, so an old active file cannot be refilled', async () => {
+  // Strapi checks the new file first and only then gives it the old file's extension.
+  const extend = require(`${build}src/extensions/upload/strapi-server.js`).default;
+  const stored = [];
+  const original = () => ({
+    async checkFileSize() {},
+    async upload(file) { stored.push(file.ext); },
+    async replace(file) { stored.push(file.ext); },
+  });
+  const plugin = extend({ services: { provider: original } });
+  const provider = plugin.services.provider({ strapi: { config: { get: () => load('plugins').upload.config } } });
+  for (const ext of ['.html', '.svg', '.js', '.']) {
+    await assert.rejects(provider.replace({ ext }, { ext }), { name: 'ApplicationError' }, ext);
+    await assert.rejects(provider.replace({ ext: '.png' }, { ext }), { name: 'ApplicationError' }, ext);
+    await assert.rejects(provider.upload({ ext }), { name: 'ApplicationError' }, ext);
+  }
+  assert.deepEqual(stored, []);
+  await provider.replace({ ext: '.webp' }, { ext: '.webp' });
+  await provider.upload({ ext: '.webp' });
+  assert.deepEqual(stored, ['.webp', '.webp']);
+});
+
+test('the application itself installs the draft filter and closes registration at start', async () => {
+  const app = require(`${build}src/index.js`).default;
+  const middlewares = [];
+  let state;
+  const writes = [];
+  const strapi = {
+    documents: { use: middleware => middlewares.push(middleware) },
+    requestContext: { get: () => state && { state } },
+    store: scope => {
+      assert.deepEqual(scope, { type: 'plugin', name: 'users-permissions' });
+      return { get: async () => ({ allow_register: true, unique_email: true }), set: async entry => { writes.push(entry); } };
+    },
+  };
+  await app.register({ strapi });
+  assert.equal(middlewares.length, 1);
+  const read = async () => {
+    const context = { action: 'findMany', contentType: { options: { draftAndPublish: true } }, params: { status: 'draft' } };
+    await middlewares[0](context, async () => undefined);
+    return context.params.status;
+  };
+  state = { auth: { strategy: { name: 'users-permissions' } } };
+  assert.equal(await read(), 'published');
+  state = { auth: { strategy: { name: 'api-token' } } };
+  assert.equal(await read(), 'draft');
+  state = undefined;
+  assert.equal(await read(), 'draft');
+  assert.deepEqual(writes, []);
+  await app.bootstrap({ strapi });
+  assert.deepEqual(writes, [{ key: 'advanced', value: { allow_register: false, unique_email: true } }]);
 });

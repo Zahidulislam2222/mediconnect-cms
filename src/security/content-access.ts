@@ -1,16 +1,13 @@
 /** Closes two Strapi defaults that do not fit a public, read-only editorial site. */
 
-type DocumentContext = {
-  action: string;
-  contentType: { options?: { draftAndPublish?: boolean } };
-  params: Record<string, unknown>;
-};
+import type { Modules } from '@strapi/strapi';
+
 type SettingsStore = {
   get(entry: { key: string }): Promise<unknown>;
   set(entry: { key: string; value: unknown }): Promise<unknown>;
 };
 
-const READ_ACTIONS = new Set(['findMany', 'findFirst', 'findOne', 'count']);
+const READ_ACTIONS: ReadonlySet<string> = new Set(['findMany', 'findFirst', 'findOne', 'count']);
 // Strapi's strategy name for anonymous visitors and end users. Editors use the
 // admin strategy and trusted servers use API tokens; both may still read drafts.
 const PUBLIC_STRATEGY = 'users-permissions';
@@ -19,11 +16,11 @@ const PUBLIC_STRATEGY = 'users-permissions';
  * Strapi lets anyone allowed to read a type request `?status=draft`. This runs
  * after authentication, so a malformed Authorization header cannot avoid it.
  */
-export const publishedOnly = (currentStrategy: () => string | undefined) =>
-  <Result>(context: DocumentContext, next: () => Promise<Result>): Promise<Result> => {
+export const publishedOnly = (currentStrategy: () => string | undefined): Modules.Documents.Middleware.Middleware =>
+  (context, next) => {
     if (READ_ACTIONS.has(context.action) && context.contentType.options?.draftAndPublish &&
         currentStrategy() === PUBLIC_STRATEGY) {
-      context.params = { ...context.params, status: 'published' };
+      Object.assign(context, { params: { ...context.params, status: 'published' } });
     }
     return next();
   };
