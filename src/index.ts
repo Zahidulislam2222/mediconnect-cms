@@ -1,20 +1,13 @@
-// import type { Core } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
+import { closeRegistration, publishedOnly } from './security/content-access';
 
 export default {
-  /**
-   * An asynchronous register function that runs before
-   * your application is initialized.
-   *
-   * This gives you an opportunity to extend code.
-   */
-  register(/* { strapi }: { strapi: Core.Strapi } */) {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    strapi.documents.use(publishedOnly(() => strapi.requestContext.get()?.state?.auth?.strategy?.name));
+  },
 
-  /**
-   * An asynchronous bootstrap function that runs before
-   * your application gets started.
-   *
-   * This gives you an opportunity to set up your data model,
-   * run jobs, or perform some special logic.
-   */
-  bootstrap(/* { strapi }: { strapi: Core.Strapi } */) {},
+  // Runs after the users-permissions plugin has created its default settings.
+  async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    await closeRegistration(strapi.store({ type: 'plugin', name: 'users-permissions' }));
+  },
 };

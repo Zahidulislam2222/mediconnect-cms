@@ -1,0 +1,32 @@
+# Type checks and tests of the CMS configuration, security rules and migration tools.
+# Uses synthetic values only: no secret, cloud account or deployment.
+#
+# Standard hosted runners are free for public repositories. Private-repository usage
+# depends on the account's remaining allowance; verify that before triggering CI.
+
+name: tests
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # The same Node release as the image, so its npm also proves the lockfile installs.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.23.2
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck:runtime
+      - run: npm run typecheck:migration
+      - run: npm test

@@ -18,6 +18,24 @@ Persist the database and upload directories independently. Local mode rejects
 private visibility; it must not hold private clinical documents. It does not
 copy remote objects or rewrite media URLs in existing database records.
 
+Uploads accept raster images only. `CMS_UPLOAD_MAX_FILE_BYTES` (10 MiB by default)
+limits each file in the upload plugin and also the body parser, which adds up all
+files of one request: two 6 MiB images sent together are refused. The media library
+sends one file per request, so editors get the full limit per file. Files are served from the
+admin's own origin, so HTML, SVG, scripts and documents are refused by type and by
+extension. Change the lists in `runtime-defaults.json` only with that risk in mind.
+`src/extensions/upload/strapi-server.ts` also refuses names whose extension is not an
+accepted image type (`page.html.`), which Strapi's own lists skip. Replacing a file
+keeps its old name, so a file stored before this rule under another extension can be
+deleted but not replaced.
+
+`src/security/content-access.ts` closes two Strapi defaults. Anonymous and end-user
+requests always read published documents, even with `?status=draft`; editors and API
+tokens can still read drafts. `config/api.ts` also hides the `related` field of media
+files, which would otherwise list drafts that share a cover. Public account registration is switched off at every
+start, because website accounts live in Cognito. CORS allows public reads without
+credentials.
+
 Select `CMS_UPLOAD_PROVIDER=aws-s3` explicitly for the legacy provider. This
 mode also requires upload region/bucket and can incur storage/request charges.
 Missing or malformed configuration fails before service use. Tests use

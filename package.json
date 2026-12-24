@@ -16,7 +16,7 @@
     "test:migration": "node --test scripts/__tests__/article-migration.test.cjs scripts/__tests__/asset-migration.test.cjs",
     "test": "npm run test:migration && npm run test:runtime && npm run test:container",
     "typecheck:migration": "tsc --noEmit --allowJs --checkJs --strict --skipLibCheck --target ES2022 --module commonjs --types node scripts/migration-settings.cjs scripts/asset-settings.cjs migrate-assets.js",
-    "test:runtime": "tsc -p tsconfig.runtime-tests.json && node --test scripts/__tests__/runtime-settings.test.cjs scripts/__tests__/proxy-http.test.cjs",
+    "test:runtime": "tsc -p tsconfig.runtime-tests.json && node --test scripts/__tests__/runtime-settings.test.cjs scripts/__tests__/proxy-http.test.cjs scripts/__tests__/content-security.test.cjs",
     "typecheck:runtime": "tsc --noEmit -p tsconfig.runtime-tests.json",
     "test:container": "node --test scripts/__tests__/container-packaging.test.cjs"
   },
@@ -25,10 +25,10 @@
     "@aws-sdk/client-s3": "3.986.0",
     "@aws-sdk/node-http-handler": "^3.370.0",
     "@aws-sdk/util-dynamodb": "^3.986.0",
-    "@strapi/plugin-cloud": "5.33.1",
-    "@strapi/plugin-users-permissions": "5.33.1",
-    "@strapi/provider-upload-aws-s3": "^5.33.1",
-    "@strapi/strapi": "5.33.1",
+    "@strapi/plugin-cloud": "5.67.0",
+    "@strapi/plugin-users-permissions": "5.67.0",
+    "@strapi/provider-upload-aws-s3": "^5.67.0",
+    "@strapi/strapi": "5.67.0",
     "axios": "^1.13.5",
     "better-sqlite3": "^12.4.1",
     "dotenv": "^17.2.4",
@@ -47,7 +47,7 @@
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=20.0.0 <=24.x.x",
+    "node": ">=22.19.0 <=24.x.x",
     "npm": ">=6.0.0"
   },
   "strapi": {
@@ -55,6 +55,13 @@
     "installId": "c2b46cb30873222aef1b264d9c65e092ad709fa2c0aa21a8e09367a70d44af74"
   },
   "overrides": {
+    "axios": "$axios",
+    "@strapi/content-manager": {
+      "dompurify": "3.5.1"
+    },
+    "@strapi/data-transfer": {
+      "ws": "8.23.1"
+    },
     "@strapi/provider-upload-aws-s3": {
       "@aws-sdk/client-s3": "$@aws-sdk/client-s3",
       "@aws-sdk/lib-storage": "3.986.0",

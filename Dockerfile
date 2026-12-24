@@ -1,4 +1,5 @@
-ARG NODE_IMAGE=node:22
+# Node 22.23.2 (Strapi 5.65+ needs >=22.19). Pinned by digest so a stale or moved tag cannot change the runtime.
+ARG NODE_IMAGE=node:22.23.2@sha256:dd5847a04b0deee391fa145f1f4c6d214196668b6bcc7988ebed67249f226844
 FROM ${NODE_IMAGE} AS build
 WORKDIR /opt/app
 COPY package.json package-lock.json ./
