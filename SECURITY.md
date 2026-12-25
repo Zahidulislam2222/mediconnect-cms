@@ -14,7 +14,7 @@ This is a community open-source project: there is no bug bounty.
 
 ## Scope
 
-In scope: code and configuration in this repository and the public showcase at
+In scope: code and configuration in this repository and the public website at
 <https://mediconnect.zahidul-islam.com>.
 Out of scope: denial-of-service testing, social engineering, physical attacks, and third-party
 services (report those to the vendor).

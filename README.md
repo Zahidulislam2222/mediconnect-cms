@@ -1,14 +1,17 @@
-# MediConnect CMS
+# MediConnect articles and health texts
 
-Strapi editorial service for public articles, diseases, doctors, drugs, FAQs, health tips and wellness programs. Patient records belong in the authorized clinical services, outside the CMS.
+The content system of [MediConnect](https://mediconnect.zahidul-islam.com): articles, illnesses, doctors, medicines, questions, health tips and wellness programs, written and reviewed in one place and read by the website. Built with Strapi 5 and TypeScript. Patient records are never stored here.
 
-**Website:** [MediConnect](https://mediconnect.zahidul-islam.com) · **Maintainer:** Zahidul Islam · [Platform documentation](https://github.com/Zahidulislam2222/mediconnect-infrastructure-production/blob/main/docs/README.md)
+**[Website](https://mediconnect.zahidul-islam.com)** · **[All documents](https://github.com/Zahidulislam2222/mediconnect-infrastructure-production/blob/main/docs/README.md)** · **[What is live](https://github.com/Zahidulislam2222/mediconnect-infrastructure-production/blob/main/docs/RELEASE-STATUS.md)** · Maintainer: [Zahidul Islam](https://github.com/Zahidulislam2222)
 
-## Current delivery — 2026-10-13
+## State, 25 December 2026
 
-The scoped CMS release is deployed on the existing host. Verification covered 53 source files, a nonroot runtime and durable database/upload mounts. The public website preserved five original articles, all 51 ordered paragraphs and three decoded covers. Two legacy covers remain unavailable. Application-consistent live backup and off-host restore remain open; see [release acceptance](https://github.com/Zahidulislam2222/mediconnect-infrastructure-production/blob/main/docs/RELEASE-STATUS.md).
-
-This branch is ahead of the server: it holds Strapi 5.67.0 with current dependencies, tested against a copy of the content on 2026-12-23. The server still runs the release above; the upgrade follows after a live backup.
+| Part | State |
+|---|---|
+| Content system on the server | Live since October 2026, with the five original articles, all 51 paragraphs and three covers |
+| This branch | Strapi 5.67.0 with current packages, tested with a copy of the content; the server still runs the version before |
+| Upgrade, backup and restore on the server | Rehearsed on a copy, still to do on the server |
+| Two old cover images | Missing in the original storage; to be replaced |
 
 ## Development and checks
 
